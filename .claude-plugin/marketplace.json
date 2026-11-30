@@ -1,0 +1,12 @@
+{
+  "name": "auto-handoff-todo",
+  "description": "Handoff notes for long Claude Code sessions.",
+  "owner": { "name": "Furia7chef" },
+  "plugins": [
+    {
+      "name": "auto-handoff-todo",
+      "source": "./",
+      "description": "Keeps the prompt cache warm during breaks, writes handoff notes for long sessions and keeps an index so you can resume any job."
+    }
+  ]
+}

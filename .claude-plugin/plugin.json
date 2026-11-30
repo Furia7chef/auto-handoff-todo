@@ -1,0 +1,33 @@
+{
+  "name": "auto-handoff-todo",
+  "version": "0.1.0",
+  "description": "Keeps the prompt cache warm during breaks, writes handoff notes for long sessions and keeps an index so you can resume any job.",
+  "author": { "name": "Furia7chef" },
+  "license": "MIT",
+  "userConfig": {
+    "handoffDir": {
+      "type": "string",
+      "title": "Handoff folder",
+      "description": "Where INDEX.md and the handoff notes are saved. ~ is your home folder.",
+      "default": "~/claude-handoffs"
+    },
+    "keepCacheWarm": {
+      "type": "boolean",
+      "title": "Keep the prompt cache warm",
+      "description": "After 55 idle minutes, send one tiny request so the cache survives, and write the handoff 55 minutes later. Off: write the handoff at the first 55-minute mark. Both use your quota.",
+      "default": true
+    },
+    "periodicSaveMinutes": {
+      "type": "number",
+      "title": "Periodic save (minutes, 0 = off)",
+      "description": "While you work, also save a handoff after a reply when this many minutes have passed. Each save uses your quota.",
+      "default": 30
+    },
+    "afterSaveScript": {
+      "type": "string",
+      "title": "Script to run after each save (optional)",
+      "description": "Empty = nothing is run. A path to a bash script, run as: bash <script> <handoff folder>. It runs with your permissions.",
+      "default": ""
+    }
+  }
+}

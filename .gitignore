@@ -1,0 +1,6 @@
+__pycache__/
+widget/config.json
+widget/state.json
+widget/widget.log
+widget/.webview/
+*.bak
