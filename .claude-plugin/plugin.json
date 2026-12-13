@@ -1,6 +1,6 @@
 {
   "name": "auto-handoff-todo",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Keeps the prompt cache warm during breaks, writes handoff notes for long sessions and keeps an index so you can resume any job.",
   "author": { "name": "Furia7chef" },
   "license": "MIT",

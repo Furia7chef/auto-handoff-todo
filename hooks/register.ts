@@ -35,8 +35,8 @@ let since: number | undefined
 let busy = false
 let restored: Promise<void> | undefined
 
-// One store for all open sessions: one entry each; entries of sessions that died without
-// session.end are dropped after 3 days.
+// One store for all open sessions: one entry each, dropped after 3 days. Entries survive
+// session.end, so a restart (Claude Code auto-update, --resume) picks the same session up again.
 type Saved = { prompts: number; activeMs: number; loadedSlug?: string; lastHandoff?: string; since?: number; at: number }
 const PREFIX = 'session:'
 const EXPIRY_MS = 3 * 24 * 60 * 60_000
@@ -205,6 +205,10 @@ export const register: Register = (on, options) => {
       description: 'Write the handoff of this job right now',
       argumentHint: '[what the next session is for]',
     })
+    // After a restart (Claude Code auto-update, --resume) the counters come back from the store:
+    // if the session was real work, the long-break timers start again right away.
+    await restore($)
+    if (since !== undefined) arm($)
 
     return next(e)
   })
@@ -264,8 +268,10 @@ export const register: Register = (on, options) => {
 
   on('session.end', async ($, e, next) => {
     reset()
-    // The ending session's id (after /clear the process goes on with a new one).
-    await $.store.delete(PREFIX + e.sessionId).catch(() => undefined)
+    // The entry stays in the store: a restart resumes the same session and must not turn it back
+    // into a small job (deleting it here stopped all handoffs for a day after an auto-update).
+    // If the process goes on with another session (/clear, /resume), read the counters for that one.
+    restored = undefined
     $.ui.status(undefined)
 
     return next(e)

@@ -208,7 +208,25 @@ describe('idle timers', () => {
     await $.session.end({ reason: 'clear', sessionId: 's1', resume: { sessionId: 's1' } } as any)
     await w.clock.advance(200 * MIN)
     expect(w.forks).toHaveLength(0)
-    expect((w as any).store['session:s1']).toBeUndefined()
+  })
+
+  test('Claude Code restart (auto-update): counters survive and the timers start again', async ($, on) => {
+    const w = world(on)
+    await $.session.start(START)
+    for (let i = 1; i <= 6; i += 1) await turn($, `t${i}`, 1)
+    await $.session.end({ reason: 'other', sessionId: 's1', resume: { sessionId: 's1' } } as any)
+    await $.session.start(START)
+    // No turn after the restart: the long break must still bring the check and the handoff.
+    await w.clock.advance(110 * MIN)
+    expect(w.forks).toHaveLength(2)
+    expect(w.files[`${DIR}/INDEX.md`]).toBeDefined()
+  })
+
+  test('fresh session with no counters: no timers', async ($, on) => {
+    const w = world(on)
+    await $.session.start(START)
+    await w.clock.advance(200 * MIN)
+    expect(w.forks).toHaveLength(0)
   })
 
   test('/reload-plugins keeps the counters: 6 prompts stay a long session', async ($, on) => {
